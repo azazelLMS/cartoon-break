@@ -1,0 +1,77 @@
+{
+  "manifestVersion": 2,
+  "id": "cartoon-break",
+  "name": "思考你快点",
+  "version": "0.1.0",
+  "description": "Agent 思考时在小窗口循环播放本地文件夹里的视频/音乐，停下自动隐藏并切回 Orca。Auto-plays local videos/music in a floating mini window while your Orca agent is thinking.",
+  "author": {
+    "name": "AZAZEL",
+    "url": "https://github.com/azazelLMS"
+  },
+  "repository": "https://github.com/azazelLMS/cartoon-break",
+  "homepage": "https://github.com/azazelLMS/cartoon-break",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.jpg",
+    "alt": "思考你快点插件在 Orca 中弹出悬浮播放小窗并显示右侧控制面板的界面截图"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-playing.jpg",
+      "alt": "Agent 思考时悬浮小窗在 Orca 上方播放视频，右侧面板显示自动播放开启，状态栏显示思考你快点:开",
+      "caption": "Floating mini player over Orca while Agent is thinking / Agent 思考时自动弹出置顶小窗播放"
+    },
+    {
+      "path": "assets/screenshot-controls.png",
+      "alt": "Orca 右侧控制面板选集与开关状态及底部状态栏快捷按钮对比图",
+      "caption": "Sidebar episode picker, auto-play toggle & status bar switch / 右侧选集面板与状态栏一键开关"
+    }
+  ],
+  "engines": { "orca": ">=1.4.274" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [{ "kind": "agent:read" }, { "kind": "settings:own" }],
+  "contributes": {
+    "events": [{ "on": "agent.status.changed" }],
+    "commands": [
+      {
+        "id": "cartoon-break.toggle",
+        "title": "思考你快点：暂停/恢复",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "toggle",
+        "text": "思考你快点:开",
+        "icon": "pause",
+        "tooltip": "点击暂停播放动画片",
+        "command": "cartoon-break.toggle"
+      }
+    ],
+    "panels": [
+      {
+        "id": "control",
+        "title": "思考你快点",
+        "icon": {
+          "path": "M22 12C19.5 8 15.5 6 11.5 6 7.3 6 3.7 8.4 2 12c1.7 3.6 5.3 6 9.5 6 4 0 8-2 10.5-6ZM2 12L0.5 8v8ZM17 11.5a1.2 1.2 0 1 0 0-2.4a1.2 1.2 0 1 0 0 2.4Z",
+          "viewBox": "0 0 24 24",
+          "mode": "stroke"
+        },
+        "entry": "src/panel.html",
+        "ui": "html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "folder",
+        "title": "媒体文件夹",
+        "description": "填一个本地文件夹路径。按文件名顺序循环播放文件夹里所有视频（MP4/WebM/MKV/MOV 等）和音频（MP3/WAV/M4A/FLAC 等）。留空则什么都不播。",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  }
+}

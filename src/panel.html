@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+html,body{margin:0;height:100%;background:transparent;color:#222;font:13px system-ui}
+html.dark,html.dark body{color:#ddd}
+body{padding:12px}
+button{width:100%;padding:8px;border-radius:6px;border:1px solid #8884;background:#8882;color:inherit;cursor:pointer;font-size:13px}
+button+button{margin-top:8px}
+.ep{position:relative;margin-bottom:8px}
+.epbtn{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eplist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:10;max-height:240px;overflow:auto;background:#111;color:#eee;border:1px solid #333;border-radius:10px;box-shadow:0 6px 18px #0008;padding:4px}
+.eplist[hidden]{display:none}
+.epitem{padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.epitem:hover{background:#2a2a2a}
+.epitem.on{background:#333}
+</style>
+</head>
+<body>
+<div class="ep" id="ep">
+  <button class="epbtn" id="epBtn" title="选集">加载中…</button>
+  <div class="eplist" id="epList" hidden></div>
+</div>
+<button id="btn">加载中…</button>
+<button id="play">点击播放视频</button>
+<script>
+const btn = document.getElementById('btn')
+const play = document.getElementById('play')
+function render(p) { btn.textContent = p ? '自动播放关闭' : '自动播放开启' }
+function renderPlay(on) { play.textContent = on ? '点击停止播放' : '点击播放视频' }
+btn.onclick = async () => { const r = await orca.plugin.request('toggle'); render(r.paused) }
+play.onclick = async () => { renderPlay(play.textContent !== '点击停止播放'); const r = await orca.plugin.request('play'); renderPlay(r.playing) }
+orca.plugin.on('state', (p) => render(p.paused))
+orca.plugin.on('playstate', (p) => renderPlay(p.playing))
+orca.plugin.request('state').then((r) => render(r.paused))
+const ep = document.getElementById('ep'), epBtn = document.getElementById('epBtn'), epList = document.getElementById('epList')
+function setEpLabel(name) { epBtn.textContent = name || '暂无剧集'; epBtn.title = name || '选集' }
+async function loadList() {
+  const r = await orca.plugin.request('list')
+  epList.innerHTML = ''
+  if (!r.items.length) { setEpLabel('暂无剧集'); return }
+  setEpLabel(r.items[r.index])
+  r.items.forEach((name, idx) => {
+    const d = document.createElement('div')
+    d.className = 'epitem' + (idx === r.index ? ' on' : '')
+    d.textContent = name
+    d.onclick = async () => {
+      epList.hidden = true
+      epList.querySelector('.on')?.classList.remove('on')
+      d.classList.add('on')
+      setEpLabel(name)
+      await orca.plugin.request('select', { index: idx })
+    }
+    epList.append(d)
+  })
+}
+epBtn.onclick = (e) => { e.stopPropagation(); epList.hidden = !epList.hidden }
+document.addEventListener('click', (e) => { if (!ep.contains(e.target)) epList.hidden = true })
+loadList()
+</script>
+</body>
+</html>
