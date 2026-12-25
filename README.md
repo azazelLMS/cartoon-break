@@ -5,8 +5,13 @@
 <h1 align="center">思考你快点 · Cartoon Break</h1>
 
 <p align="center">
-  <strong>Agent 思考时在悬浮小窗自动播放本地视频 / 音乐，停下自动隐藏并切回 Orca。</strong><br />
-  <strong>Auto-play local cartoons, videos, or music in a floating mini window while your Orca AI agent is thinking — then auto-hide and refocus Orca when it finishes.</strong>
+  <strong>🤖 模型思考时 → 自动弹出悬浮小窗播放视频 / 音乐</strong><br />
+  <strong>✅ 模型思考完毕 → 自动暂停关闭小窗，并把焦点切回 Orca</strong>
+</p>
+
+<p align="center">
+  <strong>🤖 Auto-plays local videos/music in a floating mini window while your AI model is thinking</strong><br />
+  <strong>✅ Auto-pauses, hides the window, and refocuses Orca the moment it finishes</strong>
 </p>
 
 <p align="center">
@@ -17,13 +22,20 @@
 
 ---
 
-## 📸 实际使用截图 / Screenshots
+## 🎯 一眼看懂核心功能 / Core Highlight
 
-### 悬浮小窗自动播放 · Floating Mini Player in Action
-![思考你快点悬浮播放窗口与 Orca 控制面板](assets/screenshot-playing.jpg)
+| 时刻 / When | 插件自动做什么 / What Happens Automatically |
+| --- | --- |
+| **🤖 模型开始思考**（超过 2 秒） | 自动在屏幕中央弹出 `640×360` 置顶小窗，从上次进度继续播放本地视频/音乐 |
+| **✅ 模型思考完毕**（超过 1.5 秒） | 自动暂停、记住精确播放进度、关闭/隐藏小窗，并自动切回 Orca 窗口 |
 
-### 右侧选集面板与底部状态栏开关 · Sidebar Control Panel & Status Bar Toggle
-![思考你快点右侧控制面板与状态栏开关](assets/screenshot-controls.png)
+### 📸 实际使用截图（带重点标注）· Annotated Screenshots
+
+#### 1. 模型思考自动播视频 · 思考完毕自动关闭
+![思考你快点悬浮播放窗口与重点标注](assets/screenshot-playing.jpg)
+
+#### 2. 核心工作流 · 右侧选集面板与状态栏一键开关
+![思考你快点核心工作流、右侧控制面板与状态栏开关](assets/screenshot-controls.png)
 
 ---
 

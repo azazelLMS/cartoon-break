@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "cartoon-break",
   "name": "思考你快点",
-  "version": "0.1.0",
-  "description": "Agent 思考时在小窗口循环播放本地文件夹里的视频/音乐，停下自动隐藏并切回 Orca。Auto-plays local videos/music in a floating mini window while your Orca agent is thinking.",
+  "version": "0.1.1",
+  "description": "模型思考时自动弹出悬浮小窗播本地视频/音乐，思考完毕自动关闭并切回 Orca。Auto-plays local videos while your AI model is thinking, then auto-closes and refocuses Orca when done.",
   "author": {
     "name": "AZAZEL",
     "url": "https://github.com/azazelLMS"
