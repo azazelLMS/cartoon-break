@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "cartoon-break",
   "name": "思考你快点",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "模型思考时自动弹出悬浮小窗播本地视频/音乐，思考完毕自动关闭并切回 Orca。Auto-plays local videos while your AI model is thinking, then auto-closes and refocuses Orca when done.",
   "author": {
     "name": "AZAZEL",

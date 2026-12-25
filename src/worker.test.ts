@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { assert, mountWorker, test } from 'orca/testing'
+import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import * as main from './worker'
 
 test('parseFolder 去空白和引号', () => {
@@ -40,7 +40,6 @@ test('buildPlayerHtml 生成 file URL 并转义', () => {
   assert.deepEqual(items.map((i: { type: string }) => i.type), ['video', 'audio'])
   assert.equal(items[0].src, 'file:///D:/%3Cscript%3E/clip.mp4')
   assert.equal(items[1].src, 'file:///D:/%E6%AD%8C.mp3')
-  // 原始 HTML 里不能出现未转义的 </script>
   assert.equal(html.split('</script>').length, 2)
 })
 
@@ -95,4 +94,33 @@ test('右侧面板的 state/toggle 请求可用', async () => {
   assert.deepEqual(await worker.request('list'), { items: [], index: 0 })
   assert.deepEqual(await worker.request('select', { index: 0 }), { ok: false })
   await worker.deactivate()
+})
+
+test('list 返回纯文件名，select 校验边界并记住选中剧集', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cartoon-list-'))
+  try {
+    for (const name of ['ep10.mp4', 'ep2.mp4', 'ep1.mp3', 'readme.txt']) {
+      writeFileSync(join(dir, name), '')
+    }
+    const worker = await mountWorker(main, { host: mockHost({ settings: { folder: dir } }) })
+    const initial = (await worker.request('list')) as { items: string[]; index: number }
+    assert.deepEqual(initial.items, ['ep1.mp3', 'ep2.mp4', 'ep10.mp4'])
+    assert.ok(initial.index >= 0 && initial.index < 3)
+    assert.deepEqual(await worker.request('select', { index: 99 }), { ok: true, index: 2 })
+    assert.deepEqual(await worker.request('list'), {
+      items: ['ep1.mp3', 'ep2.mp4', 'ep10.mp4'],
+      index: 2
+    })
+    assert.deepEqual(await worker.request('select', { index: -5 }), { ok: true, index: 0 })
+    assert.deepEqual(await worker.request('list'), {
+      items: ['ep1.mp3', 'ep2.mp4', 'ep10.mp4'],
+      index: 0
+    })
+    assert.deepEqual(await worker.request('select', { index: '' }), { ok: false })
+    assert.deepEqual(await worker.request('select', { index: 'abc' }), { ok: false })
+    assert.deepEqual(await worker.request('select', {}), { ok: false })
+    await worker.deactivate()
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
