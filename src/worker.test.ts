@@ -124,3 +124,80 @@ test('list 返回纯文件名，select 校验边界并记住选中剧集', async
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('parseWindowList 按 hasMedia 排序、美化应用名与标题并过滤无效行', () => {
+  const raw = [
+    '',
+    '  ',
+    '100\tnotepad\t记事本\t0\t笔记.txt',
+    '200\tmsedge\tMicrosoft Edge\t1\t抖音-记录美好生活 和另外 2 个页面 - 个人 - Microsoft\u200b Edge',
+    '300\tmsedge\tMicrosoft Edge\t0\t思考中…',
+    '400\tPotPlayerMini64\tPotPlayer\t1\t第01集\t带制表符',
+    '500\tchrome\tGoogle Chrome\t0\t文档页面 - Google Chrome',
+    'bad\tproc\tdesc\t1\t标题',
+    '0\tproc\tdesc\t1\t标题',
+    '-5\tproc\tdesc\t1\t标题',
+    '600\t\tdesc\t1\t无进程名',
+    '700\tproc\tdesc\t2\t无效标志',
+    '800\tproc\tdesc\t1\t   ',
+    '900\tmissing-cols\t1'
+  ].join('\r\n')
+  assert.deepEqual(main.parseWindowList(raw), [
+    { hwnd: 200, proc: 'msedge', app: 'Edge 浏览器', title: '抖音-记录美好生活', hasMedia: true },
+    { hwnd: 400, proc: 'PotPlayerMini64', app: 'PotPlayer', title: '第01集\t带制表符', hasMedia: true },
+    { hwnd: 100, proc: 'notepad', app: '记事本', title: '笔记.txt', hasMedia: false },
+    { hwnd: 500, proc: 'chrome', app: 'Chrome 浏览器', title: '文档页面', hasMedia: false }
+  ])
+})
+
+test('parseTarget 校验 folder 与 window 目标并拒绝非法输入', () => {
+  assert.deepEqual(main.parseTarget({ kind: 'folder' }), { kind: 'folder' })
+  assert.deepEqual(
+    main.parseTarget({ kind: 'window', hwnd: 12345, proc: ' msedge ', title: '测试视频' }),
+    { kind: 'window', hwnd: 12345, proc: 'msedge', title: '测试视频' }
+  )
+  assert.deepEqual(
+    main.parseTarget({ kind: 'window', hwnd: 1, proc: 'vlc', title: '' }),
+    { kind: 'window', hwnd: 1, proc: 'vlc', title: '' }
+  )
+  for (const bad of [
+    null,
+    undefined,
+    'folder',
+    {},
+    { kind: 'unknown' },
+    { kind: 'window', hwnd: 0, proc: 'msedge', title: 'x' },
+    { kind: 'window', hwnd: -10, proc: 'msedge', title: 'x' },
+    { kind: 'window', hwnd: 1.5, proc: 'msedge', title: 'x' },
+    { kind: 'window', hwnd: Infinity, proc: 'msedge', title: 'x' },
+    { kind: 'window', hwnd: '123', proc: 'msedge', title: 'x' },
+    { kind: 'window', hwnd: 10, proc: '', title: 'x' },
+    { kind: 'window', hwnd: 10, proc: '   ', title: 'x' },
+    { kind: 'window', hwnd: 10, proc: 'msedge', title: 123 }
+  ]) {
+    assert.equal(main.parseTarget(bad), null)
+  }
+})
+
+test('setTarget 校验输入、更新目标，且不存在窗口播放时报错不挂起', async () => {
+  const worker = await mountWorker(main)
+  assert.deepEqual(await worker.request('setTarget', null), { ok: false })
+  assert.deepEqual(await worker.request('setTarget', { kind: 'window', hwnd: 0, proc: 'a', title: 'b' }), { ok: false })
+
+  const winTarget = { kind: 'window', hwnd: 999999999, proc: 'fake', title: '已关闭窗口' }
+  assert.deepEqual(await worker.request('setTarget', winTarget), { ok: true, target: winTarget })
+
+  const winRes: unknown = await worker.request('windows')
+  assert.ok(typeof winRes === 'object' && winRes !== null && 'items' in winRes && 'selected' in winRes)
+  assert.ok(Array.isArray(winRes.items))
+  assert.deepEqual(winRes.selected, winTarget)
+
+  assert.deepEqual(await worker.request('play'), { playing: false })
+  if (process.platform === 'win32') {
+    assert.ok(worker.logs.some((l) => l.includes('目标窗口已关闭，请在右侧重新选择')))
+  }
+
+  assert.deepEqual(await worker.request('setTarget', { kind: 'folder' }), { ok: true, target: { kind: 'folder' } })
+  assert.deepEqual(await worker.request('state'), { paused: true })
+  await worker.deactivate()
+})

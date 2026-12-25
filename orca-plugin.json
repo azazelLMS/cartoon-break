@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "cartoon-break",
   "name": "思考你快点",
-  "version": "0.1.2",
-  "description": "模型思考时自动弹出悬浮小窗播本地视频/音乐，思考完毕自动关闭并切回 Orca。Auto-plays local videos while your AI model is thinking, then auto-closes and refocuses Orca when done.",
+  "version": "0.2.0",
+  "description": "模型思考时自动播本地视频或接着播任意程序/网页视频（B站/抖音/YouTube/PotPlayer等），思考完毕自动暂停并切回 Orca。Auto-plays local folders or resumes any browser/desktop video while your AI model thinks, then auto-pauses and refocuses Orca when done.",
   "author": {
     "name": "AZAZEL",
     "url": "https://github.com/azazelLMS"
@@ -19,13 +19,13 @@
   "screenshots": [
     {
       "path": "assets/screenshot-playing.jpg",
-      "alt": "Agent 思考时悬浮小窗在 Orca 上方播放视频，右侧面板显示自动播放开启，状态栏显示思考你快点:开",
-      "caption": "Floating mini player over Orca while Agent is thinking / Agent 思考时自动弹出置顶小窗播放"
+      "alt": "Agent 思考时悬浮小窗在 Orca 上方播放视频，右侧面板支持本地文件夹与程序/网页双模式切换，状态栏显示思考你快点:开",
+      "caption": "Auto-play local mini player or resume any browser/app while Agent thinks / 模型思考时自动播本地小窗或续播任意程序与网页视频"
     },
     {
       "path": "assets/screenshot-controls.png",
-      "alt": "Orca 右侧控制面板选集与开关状态及底部状态栏快捷按钮对比图",
-      "caption": "Sidebar episode picker, auto-play toggle & status bar switch / 右侧选集面板与状态栏一键开关"
+      "alt": "思考你快点核心工作流、本地文件夹与程序/网页双模式面板（含点选窗口）及状态栏快捷按钮对比图",
+      "caption": "Local folder & external app/web dual modes with click-to-pick window / 本地文件夹与程序网页双模式、点选窗口与状态栏开关"
     }
   ],
   "engines": { "orca": ">=1.4.274" },
